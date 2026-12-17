@@ -2,13 +2,11 @@
 
 **Raja Sonkar** | Technical Support Engineer
 
-> **[View Full Step-by-Step Lab Documentation & Screenshots (PDF)](./Lab-Documentation.pdf)**
+> **Verification & Cost-Control Note:** Live portal screenshots of persistent resources are embedded inline below. Ephemeral lab resources (`vmss-homelab-web01`, `lb-homelab-web01`, `aci-raja-demo`, `rajacloud.internal`, `Disk-Data-01`, and `Snap-Disk-Data-01`) were verified and intentionally deleted afterward to preserve Azure Free Trial credits.
 
 I built this hands-on Azure environment to move beyond theory and operate core cloud infrastructure, networking, storage, PaaS services, identity governance, and real-world troubleshooting under strict free-trial budget controls. All resources were deployed, tested for failure conditions, audited via CLI/logs, and cleaned up or deallocated to prevent unnecessary charges.
 
 This repository documents a personal homelab and test environment running on an Azure Free Trial (`Azure subscription 1`) integrated with Microsoft Entra ID Free (`rajasonkar0304gmail.onmicrosoft.com`). It complements my separate **[Hybrid-EntraID-Intune-Lab](https://github.com/)** repository focused on on-premises Active Directory, Entra Connect, Intune MDM, Conditional Access, LAPS, and BitLocker.
-
-*(Quick note: Update the link above to point to your live `Hybrid-EntraID-Intune-Lab` URL once you commit.)*
 
 ---
 
@@ -57,6 +55,10 @@ flowchart TB
     APP --> |"Key Vault Secrets User"| KV
 ```
 
+### Live Environment Topology (Azure Resource Visualizer)
+
+![Resource Visualizer Architecture Map](./screenshots/02-Resource-Visualizer.png)
+
 ---
 
 ## Lab Environment & Key Resources
@@ -82,50 +84,76 @@ flowchart TB
 
 ## Technologies & Services Used
 
-* **Compute & Containers:** Azure Virtual Machines, VM Scale Sets (VMSS), Azure Container Instances (ACI), Run Command, Boot/Password Reset VM Agent
-* **Networking:** VNets, Subnets, VNet Peering, NSGs, ASGs, Route Tables (UDR), Azure Load Balancer, Private DNS Zones, Service Endpoints, Network Watcher Topology
-* **Storage & Recovery:** Azure Files (SMB), Blob Storage, SAS Tokens, Lifecycle Management, Static Websites (`$web`), Managed Data Disks, Incremental & OS Disk Snapshots
-* **PaaS & Serverless:** Azure SQL Database, Azure App Service (Kudu Console), Azure Logic Apps (Consumption)
-* **Identity, Security & Governance:** Microsoft Entra ID (Free), Azure RBAC (Management & Data Plane), Managed Identities, Azure Key Vault, B2B Guest Collaboration, Security Defaults, Sign-in Logs, Azure Policy, Resource Locks
-* **Automation, Monitoring & FinOps:** Azure Cloud Shell (Bash), Azure CLI (`az`), ARM Templates (JSON), Resource Tagging, Activity Log, Platform Metrics, Azure Advisor, Service Health
+- **Compute & Containers:** Azure Virtual Machines, VM Scale Sets (VMSS), Azure Container Instances (ACI), Run Command, Boot/Password Reset VM Agent
+- **Networking:** VNets, Subnets, VNet Peering, NSGs, ASGs, Route Tables (UDR), Azure Load Balancer, Private DNS Zones, Service Endpoints, Network Watcher Topology
+- **Storage & Recovery:** Azure Files (SMB), Blob Storage, SAS Tokens, Lifecycle Management, Static Websites (`$web`), Managed Data Disks, Incremental & OS Disk Snapshots
+- **PaaS & Serverless:** Azure SQL Database, Azure App Service (Kudu Console), Azure Logic Apps (Consumption)
+- **Identity, Security & Governance:** Microsoft Entra ID (Free), Azure RBAC (Management & Data Plane), Managed Identities, Azure Key Vault, B2B Guest Collaboration, Security Defaults, Sign-in Logs, Azure Policy, Resource Locks
+- **Automation, Monitoring & FinOps:** Azure Cloud Shell (Bash), Azure CLI (`az`), ARM Templates (JSON), Resource Tagging, Activity Log, Platform Metrics, Azure Advisor, Service Health
 
 ---
 
 ## Completed Modules & Hands-On Tickets (27 Labs)
 
 ### 1. Core Compute, Networking & Routing
-* **Subscription & Admin Architecture:** Activated Azure Free Trial, created native cloud admin `cloudadmin`, and delegated `Owner` RBAC on `Azure subscription 1`.
-* **Mod 1 — Resource Groups & VNets:** Built `RG-Homelab-India` and `VNet-Homelab-01` (`10.10.0.0/16`) segmented into `Subnet-Servers` (`10.10.1.0/24`) and `Subnet-Clients` (`10.10.2.0/24`), accounting for Azure's 5 reserved IPs per subnet (`.0`, `.1`, `.2`, `.3`, `.255`).
-* **Mod 2 — Windows Server VM & NSG:** Deployed `AZ-WIN-SRV01` (RDP `3389` enabled, `Delete public IP and NIC when VM is deleted` checked), connected via RDP, and added custom inbound rule `Allow-HTTP-80` (`TCP/80`, Priority `310`).
-* **Mod 5 — IIS Web Server & NSG Priority Test:** Installed IIS (`Install-WindowsFeature -Name Web-Server -IncludeManagementTools`), verified external HTTP load, then added Deny rule `Block-HTTP-Test` at Priority `300` to prove lower priority numbers override higher Allow rules; cleaned up the Deny rule after testing.
-* **Mod 8 — Static Private IP & Subnet-Level NSG:** Converted `AZ-WIN-SRV01`'s NIC private IP from Dynamic to Static, created `Subnet-App`, associated `NSG-App-Subnet`, and mapped dependencies using **Resource Visualizer**.
-* **Mod 13 — Two-Way VNet Peering:** Created non-overlapping `VNet-Spoke-02` (`10.50.0.0/16`) and established bidirectional peering (`Homelab01-to-Spoke02` / `Spoke02-to-Homelab01`), verifying `Connected` status and non-transitive routing behavior.
-* **Mod 18 — ASGs & Custom Route Tables (UDR):** Built `ASG-Web` (attached to `AZ-WIN-SRV01` NIC) and `ASG-App`, configured role-based rule `Allow-Web-To-App-SQL` (`TCP/1433`, Priority `100`), created `RT-Homelab-Custom` routing `10.50.0.0/16` to simulated NVA `10.0.1.4`, viewed Network Watcher **Topology**, and disassociated the test route afterward.
-* **Ticket #19 — Private DNS Zones:** Deployed `rajacloud.internal`, linked `VNet-Homelab-01` (`link-homelab-01`) with auto-registration enabled, added `A` record `app` → `10.0.1.4`, and verified that peered VNets require their own explicit DNS link. Cleaned up afterward.
-* **Ticket #20 — Emergency VM Rescue (Password Reset):** Reset the local administrator password directly via Azure Portal's VM Agent during an RDP lockout scenario.
+- **Subscription & Admin Architecture:** Activated Azure Free Trial, created native cloud admin `cloudadmin`, and delegated `Owner` RBAC on `Azure subscription 1`.
+- **Mod 1 — Resource Groups & VNets:** Built `RG-Homelab-India` and `VNet-Homelab-01` (`10.10.0.0/16`) segmented into `Subnet-Servers` (`10.10.1.0/24`) and `Subnet-Clients` (`10.10.2.0/24`), accounting for Azure's 5 reserved IPs per subnet (`.0`, `.1`, `.2`, `.3`, `.255`).
+
+  ![Resource Group Overview and FinOps Tags](./screenshots/01-RG-Overview-Tags.png)
+
+- **Mod 2 — Windows Server VM & NSG:** Deployed `AZ-WIN-SRV01` (RDP `3389` enabled, `Delete public IP and NIC when VM is deleted` checked), connected via RDP, and added custom inbound rule `Allow-HTTP-80` (`TCP/80`, Priority `310`).
+- **Mod 5 — IIS Web Server & NSG Priority Test:** Installed IIS (`Install-WindowsFeature -Name Web-Server -IncludeManagementTools`), verified external HTTP load, then added Deny rule `Block-HTTP-Test` at Priority `300` to prove lower priority numbers override higher Allow rules; cleaned up the Deny rule after testing.
+- **Mod 8 — Static Private IP & Subnet-Level NSG:** Converted `AZ-WIN-SRV01`'s NIC private IP from Dynamic to Static, created `Subnet-App`, associated `NSG-App-Subnet`, and mapped dependencies using **Resource Visualizer**.
+
+  ![AZ-WIN-SRV01 Networking and NSG Rules](./screenshots/05-VM-Networking-NSG.png)
+
+- **Mod 13 — Two-Way VNet Peering:** Created non-overlapping `VNet-Spoke-02` (`10.50.0.0/16`) and established bidirectional peering (`Homelab01-to-Spoke02` / `Spoke02-to-Homelab01`), verifying `Connected` status and non-transitive routing behavior.
+
+  ![VNet Subnets and Two-Way Peering](./screenshots/04-VNet-Subnets-Peering.png)
+
+- **Mod 18 — ASGs & Custom Route Tables (UDR):** Built `ASG-Web` (attached to `AZ-WIN-SRV01` NIC) and `ASG-App`, configured role-based rule `Allow-Web-To-App-SQL` (`TCP/1433`, Priority `100`), created `RT-Homelab-Custom` routing `10.50.0.0/16` to simulated NVA `10.0.1.4`, viewed Network Watcher **Topology**, and disassociated the test route afterward.
+
+  ![Subnet NSG, ASGs, and Route Table](./screenshots/06-NSG-ASG-RouteTable.png)
+
+- **Ticket #19 — Private DNS Zones:** Deployed `rajacloud.internal`, linked `VNet-Homelab-01` (`link-homelab-01`) with auto-registration enabled, added `A` record `app` → `10.0.1.4`, and verified that peered VNets require their own explicit DNS link. Cleaned up afterward.
+- **Ticket #20 — Emergency VM Rescue (Password Reset):** Reset the local administrator password directly via Azure Portal's VM Agent during an RDP lockout scenario.
 
 ### 2. Storage, Disk Management & Recovery
-* **Mod 3 — Azure Storage & Cloud File Shares:** Provisioned `sthomelabraja01` (Standard LRS), created SMB share `company-data` (adjusted quota from default `100 TiB` to `5 GiB`), and mounted it as `Z:` on `AZ-WIN-SRV01` via PowerShell / `CMDKEY`. Verified live file sync (`homelab-test.txt`) in the portal.
-* **Mod 6 — Blob Storage & Temporary SAS Tokens:** Created private container `lab-docs`, verified anonymous URL access returned an XML authorization error, generated a 15-minute Read-Only SAS URL, and verified access in InPrivate mode without sharing storage keys.
-* **Mod 9 — Managed Data Disks & Incremental Snapshots:** Attached `Disk-Data-01` (`4 GiB` Standard HDD LRS), initialized as GPT/NTFS (`AppData F:`), captured incremental snapshot `Snap-Disk-Data-01`, and performed full detach + delete cleanup to avoid orphaned disk billing.
-* **OS Disk Point-in-Time Snapshot Strategy:** Captured a `Standard HDD` OS disk snapshot of `AZ-WIN-SRV01` while deallocated before risky patching, documenting the full recovery sequence (create managed disk from snapshot → swap OS disk on VM).
-* **Mod 15 — Lifecycle Rules, `$web` Static Site & Storage Firewall:**
-  * Configured `Auto-Delete-Old-Logs` lifecycle rule (delete blobs under `lab-docs/logs/` older than 30 days).
-  * Enabled serverless `$web` static website hosting (`index.html`).
-  * Restricted public network access using a free `Microsoft.Storage` Service Endpoint on `Subnet-App`, verified `403 AuthorizationFailure`, whitelisted client IP to restore access, then reset public access cleanly for lab portability.
+- **Mod 3 — Azure Storage & Cloud File Shares:** Provisioned `sthomelabraja01` (Standard LRS), created SMB share `company-data` (adjusted quota from default `100 TiB` to `5 GiB`), and mounted it as `Z:` on `AZ-WIN-SRV01` via PowerShell / `CMDKEY`. Verified live file sync (`homelab-test.txt`) in the portal.
+- **Mod 6 — Blob Storage & Temporary SAS Tokens:** Created private container `lab-docs`, verified anonymous URL access returned an XML authorization error, generated a 15-minute Read-Only SAS URL, and verified access in InPrivate mode without sharing storage keys.
+- **Mod 9 — Managed Data Disks & Incremental Snapshots:** Attached `Disk-Data-01` (`4 GiB` Standard HDD LRS), initialized as GPT/NTFS (`AppData F:`), captured incremental snapshot `Snap-Disk-Data-01`, and performed full detach + delete cleanup to avoid orphaned disk billing.
+- **OS Disk Point-in-Time Snapshot Strategy:** Captured a `Standard HDD` OS disk snapshot of `AZ-WIN-SRV01` while deallocated before risky patching, documenting the full recovery sequence (create managed disk from snapshot → swap OS disk on VM).
+- **Mod 15 — Lifecycle Rules, `$web` Static Site & Storage Firewall:**
+  - Configured `Auto-Delete-Old-Logs` lifecycle rule (delete blobs under `lab-docs/logs/` older than 30 days).
+  - Enabled serverless `$web` static website hosting (`index.html`).
+  - Restricted public network access using a free `Microsoft.Storage` Service Endpoint on `Subnet-App`, verified `403 AuthorizationFailure`, whitelisted client IP to restore access, then reset public access cleanly for lab portability.
+
+  ![Storage Account Shares, Containers, and Lifecycle](./screenshots/07-Storage-Shares-Blobs.png)
 
 ### 3. PaaS, Containers, Serverless & High Availability
-* **Mod 11 — Azure Key Vault & Data-Plane RBAC:** Created `kv-homelab-raja01` (Standard tier, RBAC model), hit the intentional Owner data-plane lockout, assigned `Key Vault Secrets Officer`, and tested secret versioning & expiration on `App-DB-Password` (`v1 → v2`, secret values omitted here for security).
-* **Mod 12 — Azure App Service & Managed Identity:** Deployed `app-homelab-raja01` on Free `F1` tier (Application Insights off), updated `hostingstart.html` via Kudu Console (`Debug console → CMD`), enabled System-Assigned Managed Identity, and granted `Key Vault Secrets User` on `kv-homelab-raja01` for passwordless secret access.
-* **Ticket #21 — Azure Container Instances (ACI):** Deployed `aci-raja-demo` (`aci-helloworld` Linux image, DNS label `raja-aci-demo01`, `TCP/80`), verified container HTTP logs, and deleted the instance immediately to stop per-second billing.
-* **Ticket #22 — Azure Logic Apps (Consumption):** Built a no-code HTTP `GET` Request trigger → HTTP Response workflow (`la-homelab-auto01`), verified live browser response and `Succeeded` status in **Runs history**, then disabled/deleted it.
-* **Ticket #26 — Azure SQL Database (PaaS / RDS Equivalent):** Provisioned Free-tier `sql-homelab-raja01` / `db-homelab-app01` (SQL Auth `sqladmin`, locally-redundant backup), added client IP to SQL firewall rules, and executed DDL/DML queries via Query Editor:
+- **Mod 11 — Azure Key Vault & Data-Plane RBAC:** Created `kv-homelab-raja01` (Standard tier, RBAC model), hit the intentional Owner data-plane lockout, assigned `Key Vault Secrets Officer`, and tested secret versioning & expiration on `App-DB-Password` (`v1 → v2`, secret values omitted here for security).
+
+  ![Azure Key Vault and Data-Plane RBAC](./screenshots/08-KeyVault-RBAC.png)
+
+- **Mod 12 — Azure App Service & Managed Identity:** Deployed `app-homelab-raja01` on Free `F1` tier (Application Insights off), updated `hostingstart.html` via Kudu Console (`Debug console → CMD`), enabled System-Assigned Managed Identity, and granted `Key Vault Secrets User` on `kv-homelab-raja01` for passwordless secret access.
+
+  ![App Service F1 and Managed Identity](./screenshots/09-AppService-Identity.png)
+
+- **Ticket #21 — Azure Container Instances (ACI):** Deployed `aci-raja-demo` (`aci-helloworld` Linux image, DNS label `raja-aci-demo01`, `TCP/80`), verified container HTTP logs, and deleted the instance immediately to stop per-second billing.
+- **Ticket #22 — Azure Logic Apps (Consumption):** Built a no-code HTTP `GET` Request trigger → HTTP Response workflow (`la-homelab-auto01`), verified live browser response and `Succeeded` status in **Runs history**, then disabled/deleted it.
+
+  ![Logic App Consumption Runs History](./screenshots/11-LogicApp-History.png)
+
+- **Ticket #26 — Azure SQL Database (PaaS / RDS Equivalent):** Provisioned Free-tier `sql-homelab-raja01` / `db-homelab-app01` (SQL Auth `sqladmin`, locally-redundant backup), added client IP to SQL firewall rules, and executed DDL/DML queries via Query Editor:
   ```sql
   CREATE TABLE Tickets (Id INT PRIMARY KEY, Title VARCHAR(50));
   INSERT INTO Tickets VALUES (26, 'Azure SQL RDS Test');
   SELECT * FROM Tickets;
   ```
-* **Ticket #27 — VM Scale Sets & Load Balancer:** Deployed `vmss-homelab-web01` (Ubuntu Server 22.04 LTS, Uniform, Autoscaling, `HTTP/80` & `SSH/22`) behind `lb-homelab-web01` using a `Custom data` cloud-init script:
+
+  ![Azure SQL Database Free Tier](./screenshots/10-Azure-SQL.png)
+
+- **Ticket #27 — VM Scale Sets & Load Balancer:** Deployed `vmss-homelab-web01` (Ubuntu Server 22.04 LTS, Uniform, Autoscaling, `HTTP/80` & `SSH/22`) behind `lb-homelab-web01` using a `Custom data` cloud-init script:
   ```bash
   #!/bin/bash
   apt-get update -y && apt-get install -y nginx
@@ -134,16 +162,24 @@ flowchart TB
   *Key Architecture Distinction:* **Load Balancing Rules** distribute incoming traffic across healthy backend instances, whereas **Inbound NAT Rules** map unique frontend ports directly to individual backend instances (e.g., direct SSH/RDP).
 
 ### 4. Microsoft Entra ID, RBAC & Governance
-* **Mod 4 — Least-Privilege RBAC (`labuser1`):** Created `labuser1` and assigned security group `SG-Homelab-Readers` with `Reader` role on `RG-Homelab-India`; verified live read access and blocked start/write actions in InPrivate mode.
-* **Ticket #23 — L1 Onboarding & RBAC Isolation:** Onboarded `amit.verma` via `SG-Azure-L1-Readers` (`Reader` role on `RG-Homelab-India`) and verified authorization blocks when attempting tag writes.
-* **Ticket #24 — Sign-in Logs & Emergency Containment:** Verified Security Defaults MFA state, generated failed sign-ins, traced error code **`50126`** (invalid credentials) in Entra Sign-in logs, executed **`Revoke sessions`**, and blocked sign-in (`Account enabled = No`).
-* **Ticket #25 — B2B Guest Collaboration:** Invited external auditor (`#EXT#` UPN, `User type = Guest`) for least-privilege vendor access, followed by IAM role and test user cleanup.
-* **Mod 14 — Azure Policy (`Allowed locations`):** Tested subscription-level region restriction (`Central India`), investigated Scope vs. Exclusions behavior and policy sync propagation, then removed the test assignment.
-* **Mod 16 — Resource Locks, Advisor & Service Health:** Applied `Lock-Prod-Protect` on `VNet-Spoke-02`, verified `Delete` lock blocks deletion (`ScopeLocked`) and `Read-only` lock blocks even Tag writes, audited Azure Advisor & Service Health, then removed the lock.
+- **Mod 4 — Least-Privilege RBAC (`labuser1`):** Created `labuser1` and assigned security group `SG-Homelab-Readers` with `Reader` role on `RG-Homelab-India`; verified live read access and blocked start/write actions in InPrivate mode.
+- **Ticket #23 — L1 Onboarding & RBAC Isolation:** Onboarded `amit.verma` via `SG-Azure-L1-Readers` (`Reader` role on `RG-Homelab-India`) and verified authorization blocks when attempting tag writes.
+- **Ticket #24 — Sign-in Logs & Emergency Containment:** Verified Security Defaults MFA state, generated failed sign-ins, traced error code **`50126`** (invalid credentials) in Entra Sign-in logs, executed **`Revoke sessions`**, and blocked sign-in (`Account enabled = No`).
+
+  ![Microsoft Entra ID Sign-in Log 50126](./screenshots/12-Entra-Signin-Logs.png)
+
+- **Ticket #25 — B2B Guest Collaboration:** Invited external auditor (`#EXT#` UPN, `User type = Guest`) for least-privilege vendor access, followed by IAM role and test user cleanup.
+- **Mod 14 — Azure Policy (`Allowed locations`):** Tested subscription-level region restriction (`Central India`), investigated Scope vs. Exclusions behavior and policy sync propagation, then removed the test assignment.
+- **Mod 16 — Resource Locks, Advisor & Service Health:** Applied `Lock-Prod-Protect` on `VNet-Spoke-02`, verified `Delete` lock blocks deletion (`ScopeLocked`) and `Read-only` lock blocks even Tag writes, audited Azure Advisor & Service Health, then removed the lock.
 
 ### 5. CLI Automation, Diagnostics & FinOps
-* **Mod 7 — Activity Log, Platform Metrics & Run Command:** Audited resource changes in Activity Log (JSON payload), monitored `Percentage CPU`, and executed `IPConfig` via VM Agent `Run command` without requiring RDP.
-* **Mod 10 — Ephemeral Cloud Shell, Tags & ARM Template:** Ran read-only inventory audits in Cloud Shell (Bash, `No storage account required`), applied cost-tracking tags, and exported the `sthomelabraja01` ARM JSON blueprint:
+- **Mod 7 — Activity Log, Platform Metrics & Run Command:** Audited resource changes in Activity Log (JSON payload), monitored `Percentage CPU`, and executed `IPConfig` via VM Agent `Run command` without requiring RDP.
+
+  ![Filtered Activity Log — View 1](./screenshots/03-Activity-Log.png)
+
+  ![Filtered Activity Log — View 2](./screenshots/03-Activity-Log1.png)
+
+- **Mod 10 — Ephemeral Cloud Shell, Tags & ARM Template:** Ran read-only inventory audits in Cloud Shell (Bash, `No storage account required`), applied cost-tracking tags, and exported the `sthomelabraja01` ARM JSON blueprint:
   ```bash
   az resource list --resource-group RG-Homelab-India --output table
   az vm list --show-details --output table
@@ -175,10 +211,10 @@ flowchart TB
 
 ## FinOps & Cost-Control Habits Applied
 
-* **Portal Deallocation Only:** Always used Azure Portal **Stop** → verified `Stopped (deallocated)` instead of Windows guest OS shutdown, stopping hourly compute charges (`~$0.1070/hr` on `AZ-WIN-SRV01`).
-* **Zero Orphaned Resources:** Enabled `Delete public IP and NIC when VM is deleted`, detached and permanently deleted test disks/snapshots, and removed orphaned LB/Public IP/VNet resources after VMSS cleanup.
-* **Avoided Fixed-Fee Traps:** Skipped Azure Bastion, Azure Firewall, NAT Gateways, Private Endpoints (used free Service Endpoints instead), Log Analytics / VM Insights, Premium Key Vault HSM, Logic Apps Standard, and Application Insights.
-* **Free-Tier Selections:** Standard LRS storage, Standard Key Vault, Ephemeral Cloud Shell, Free `F1` App Service, Free Offer Azure SQL, and `Hot` Blob tier to avoid early-deletion penalties.
+- **Portal Deallocation Only:** Always used Azure Portal **Stop** → verified `Stopped (deallocated)` instead of Windows guest OS shutdown, stopping hourly compute charges (`~$0.1070/hr` on `AZ-WIN-SRV01`).
+- **Zero Orphaned Resources:** Enabled `Delete public IP and NIC when VM is deleted`, detached and permanently deleted test disks/snapshots, and removed orphaned LB/Public IP/VNet resources after VMSS cleanup.
+- **Avoided Fixed-Fee Traps:** Skipped Azure Bastion, Azure Firewall, NAT Gateways, Private Endpoints (used free Service Endpoints instead), Log Analytics / VM Insights, Premium Key Vault HSM, Logic Apps Standard, and Application Insights.
+- **Free-Tier Selections:** Standard LRS storage, Standard Key Vault, Ephemeral Cloud Shell, Free `F1` App Service, Free Offer Azure SQL, and `Hot` Blob tier to avoid early-deletion penalties.
 
 ---
 
@@ -187,11 +223,24 @@ flowchart TB
 ```text
 Azure-Cloud-Infrastructure-Lab/
 ├── README.md
-└── Lab-Documentation.pdf    # Step-by-step screenshots & verification evidence
+└── screenshots/
+    ├── 01-RG-Overview-Tags.png
+    ├── 02-Resource-Visualizer.png
+    ├── 03-Activity-Log.png
+    ├── 03-Activity-Log1.png
+    ├── 04-VNet-Subnets-Peering.png
+    ├── 05-VM-Networking-NSG.png
+    ├── 06-NSG-ASG-RouteTable.png
+    ├── 07-Storage-Shares-Blobs.png
+    ├── 08-KeyVault-RBAC.png
+    ├── 09-AppService-Identity.png
+    ├── 10-Azure-SQL.png
+    ├── 11-LogicApp-History.png
+    └── 12-Entra-Signin-Logs.png
 ```
 
 ---
 
 ## Related Project
 
-* **Hybrid Identity & Endpoint Management:** `Hybrid-EntraID-Intune-Lab` — On-premises Windows Server 2022 AD (`homelab.local`), Entra Connect Sync & Password Writeback, Hybrid Entra Join, Intune MDM, Win32/Store Apps, LAPS, Conditional Access live blocks, BitLocker, Android Work Profile, and Windows BYOD MAM.
+- **Hybrid Identity & Endpoint Management:** `Hybrid-EntraID-Intune-Lab` — On-premises Windows Server 2022 AD (`homelab.local`), Entra Connect Sync & Password Writeback, Hybrid Entra Join, Intune MDM, Win32/Store Apps, LAPS, Conditional Access live blocks, BitLocker, Android Work Profile, and Windows BYOD MAM.
